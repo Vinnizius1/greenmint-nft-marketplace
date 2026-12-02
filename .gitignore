@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Local env files
+.env.local
+.env.*.local
+
+# Generated TanStack Router artifacts (optional, kept ignored or generated cleanly on typecheck/build)
+.tanstack/
+
+# Test & coverage outputs (keep Playwright visual baselines e2e/**/*.png and reports/lighthouse/!)
+playwright-report/
+test-results/
+blob-report/
+coverage/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
