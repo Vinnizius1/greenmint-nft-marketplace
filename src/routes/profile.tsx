@@ -37,8 +37,16 @@ const ProfileSearchSchema = z.object({
   section: z.enum(['account', 'favorites', 'orders']).catch('account'),
 })
 
+type ProfileSearch = z.infer<typeof ProfileSearchSchema>
+interface ProfileSearchInput {
+  section?: 'account' | 'favorites' | 'orders'
+}
+
 export const Route = createFileRoute('/profile')({
-  validateSearch: (search) => ProfileSearchSchema.parse(search),
+  validateSearch: {
+    types: {} as { input: ProfileSearchInput; output: ProfileSearch },
+    parse: (search: unknown): ProfileSearch => ProfileSearchSchema.parse(search),
+  },
   beforeLoad: ({ location }) => requireAuthenticatedSession(location.href),
   component: ProfilePage,
 })

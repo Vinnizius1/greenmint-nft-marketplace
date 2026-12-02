@@ -140,6 +140,18 @@ export const CatalogSearchSchema = z.object({
 
 export type CatalogSearch = z.infer<typeof CatalogSearchSchema>
 
+export interface CatalogSearchInput {
+  q?: string
+  categories?: NftCategory[] | string
+  networks?: BlockchainNetwork[] | string
+  tab?: NftTab
+  minPrice?: string
+  maxPrice?: string
+  sort?: NftSort
+  page?: number
+  clean?: number
+}
+
 export const CatalogFacetsSchema = z.object({
   categories: z.record(NftCategorySchema, z.number().int().min(0)),
   networks: z.record(BlockchainNetworkSchema, z.number().int().min(0)),
