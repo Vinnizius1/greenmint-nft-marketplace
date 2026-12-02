@@ -69,7 +69,14 @@ httpClient.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
     if (axios.isAxiosError(error) && error.response?.status === 401) {
-      onUnauthorizedResponse?.()
+      const requestUrl = String(error.config?.url ?? '')
+      const isAuthMutation =
+        requestUrl.endsWith('/auth/login') ||
+        requestUrl.endsWith('/auth/register') ||
+        requestUrl.endsWith('/auth/logout')
+      if (readSessionToken() && !isAuthMutation) {
+        onUnauthorizedResponse?.()
+      }
     }
     return Promise.reject(error)
   },

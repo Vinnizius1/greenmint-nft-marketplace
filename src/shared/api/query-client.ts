@@ -41,6 +41,7 @@ export const PRIVATE_QUERY_ROOTS = [
   'profile',
   'wallets',
   'session',
+  'cart-quote',
 ] as const
 
 /**

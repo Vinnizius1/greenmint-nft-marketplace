@@ -1,8 +1,12 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
+import { createRootRouteWithContext, Link, Outlet, useLocation } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/router-devtools'
 import { Toaster } from 'sonner'
+import { SiteFooter } from '@/components/layout/site-footer'
+import { SiteHeader } from '@/components/layout/site-header'
+import { Button } from '@/components/ui/button'
+import { EvaluatorScenarioPanel } from '@/features/scenario/evaluator-panel'
 
 export interface RouterContext {
   queryClient: QueryClient
@@ -14,11 +18,32 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 })
 
 function RootLayout() {
+  const location = useLocation()
+  const isCleanMode = new URLSearchParams(location.searchStr).get('clean') === '1'
+
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Outlet />
-      <Toaster richColors position="bottom-right" />
-      {import.meta.env.DEV ? (
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <SiteHeader />
+
+      <main id="main-content" className="flex-1">
+        <Outlet />
+      </main>
+
+      <SiteFooter />
+      <EvaluatorScenarioPanel />
+
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          style: {
+            background: '#241612',
+            border: '1px solid #55321f',
+            color: '#f5f1eb',
+          },
+        }}
+      />
+
+      {import.meta.env.DEV && !isCleanMode ? (
         <>
           <ReactQueryDevtools buttonPosition="bottom-left" />
           <TanStackRouterDevtools position="bottom-right" />
@@ -30,11 +55,18 @@ function RootLayout() {
 
 function RootNotFound() {
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 text-center">
-      <h1 className="text-2xl font-semibold">Página não encontrada</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        O endereço acessado não existe neste marketplace.
+    <section className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 py-16 text-center">
+      <p className="text-xs font-bold tracking-[0.14em] text-accent-text uppercase">Erro 404</p>
+      <h1 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
+        Página não encontrada
+      </h1>
+      <p className="mt-3 text-sm leading-relaxed text-text-secondary">
+        O endereço acessado não existe neste marketplace. Volte para o catálogo principal para
+        explorar os NFTs disponíveis.
       </p>
-    </main>
+      <Button asChild className="mt-6">
+        <Link to="/">Voltar ao início</Link>
+      </Button>
+    </section>
   )
 }

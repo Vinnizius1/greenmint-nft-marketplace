@@ -98,10 +98,38 @@ export const NftItemSchema = z.object({
 
 export type NftItem = z.infer<typeof NftItemSchema>
 
+function parseMultiEnumParam<T extends string>(
+  raw: unknown,
+  allowedValues: readonly T[],
+): T[] {
+  const allowedSet = new Set<string>(allowedValues)
+  const tokens = Array.isArray(raw)
+    ? raw.flatMap((entry) => (typeof entry === 'string' ? entry.split(',') : []))
+    : typeof raw === 'string'
+      ? raw.split(',')
+      : []
+
+  const unique = new Set<T>()
+  for (const token of tokens) {
+    const trimmed = token.trim()
+    if (allowedSet.has(trimmed)) {
+      unique.add(trimmed as T)
+    }
+  }
+  return Array.from(unique)
+}
+
 export const CatalogSearchSchema = z.object({
   q: z.string().catch(''),
-  categories: z.array(NftCategorySchema).catch([]),
-  networks: z.array(BlockchainNetworkSchema).catch([]),
+  categories: z
+    .preprocess((val) => parseMultiEnumParam(val, NftCategorySchema.options), z.array(NftCategorySchema))
+    .catch([]),
+  networks: z
+    .preprocess(
+      (val) => parseMultiEnumParam(val, BlockchainNetworkSchema.options),
+      z.array(BlockchainNetworkSchema),
+    )
+    .catch([]),
   tab: NftTabSchema.catch('all'),
   minPrice: z.string().optional().catch(undefined),
   maxPrice: z.string().optional().catch(undefined),
