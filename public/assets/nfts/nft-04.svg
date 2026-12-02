@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500" role="img" aria-label="Kurio NFT Artwork #04">
+  <defs>
+    <linearGradient id="bg-3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#162536" />
+      <stop offset="100%" stop-color="#0B131C" />
+    </linearGradient>
+    <radialGradient id="glow-3" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.42" />
+      <stop offset="65%" stop-color="#F472B6" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#0B131C" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="facet-3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#F472B6" stop-opacity="0.85" />
+    </linearGradient>
+  </defs>
+  <rect width="500" height="500" rx="28" fill="url(#bg-3)" />
+  <rect width="500" height="500" rx="28" fill="url(#glow-3)" />
+  <g opacity="0.18" stroke="#38BDF8" stroke-width="1">
+    <path d="M0 125 H500 M0 250 H500 M0 375 H500 M125 0 V500 M250 0 V500 M375 0 V500" />
+  </g>
+  <circle cx="250" cy="240" r="157" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="10 8" opacity="0.65" />
+  <circle cx="250" cy="240" r="133" fill="none" stroke="#F472B6" stroke-width="1.5" opacity="0.45" />
+  <g transform="rotate(111 250 240)">
+    <rect x="195" y="185" width="110" height="110" rx="22" fill="url(#facet-3)" opacity="0.22" stroke="#38BDF8" stroke-width="2.5" />
+  </g>
+  <polygon points="250,115 352,215 250,365 148,215" fill="url(#facet-3)" opacity="0.86" />
+  <polygon points="250,115 352,215 250,245" fill="#F5F1EB" opacity="0.28" />
+  <polygon points="250,245 352,215 250,365" fill="#140D0A" opacity="0.28" />
+  <circle cx="250" cy="222" r="28" fill="#140D0A" stroke="#38BDF8" stroke-width="4" />
+  <circle cx="250" cy="222" r="11" fill="#F472B6" />
+  <rect x="34" y="424" width="124" height="36" rx="8" fill="#140D0A" fill-opacity="0.72" stroke="#38BDF8" stroke-opacity="0.45" />
+  <text x="50" y="447" fill="#F5F1EB" font-family="monospace" font-size="16" font-weight="700">KURIO #04</text>
+</svg>

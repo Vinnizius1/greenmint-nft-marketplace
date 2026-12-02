@@ -1,11 +1,42 @@
 import axios from 'axios'
 import { env } from '@/shared/config/env'
 
+const GUEST_SESSION_STORAGE_KEY = 'kurio.guest.session.v1'
+
 type TokenReader = () => string | null
 type UnauthorizedHandler = () => void
 
 let readSessionToken: TokenReader = () => null
 let onUnauthorizedResponse: UnauthorizedHandler | null = null
+let fallbackGuestSessionId = 'guest-session-local'
+
+export function getOrCreateGuestSessionId(): string {
+  try {
+    if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined') {
+      const existing = window.localStorage.getItem(GUEST_SESSION_STORAGE_KEY)
+      if (existing) {
+        return existing
+      }
+      const created = `gst-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+      window.localStorage.setItem(GUEST_SESSION_STORAGE_KEY, created)
+      return created
+    }
+  } catch {
+    // Fallback to in-memory ID if localStorage is unavailable
+  }
+  return fallbackGuestSessionId
+}
+
+export function setGuestSessionId(id: string): void {
+  fallbackGuestSessionId = id
+  try {
+    if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined') {
+      window.localStorage.setItem(GUEST_SESSION_STORAGE_KEY, id)
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export function configureHttpAuthHooks(options: {
   getToken: TokenReader
@@ -26,6 +57,7 @@ export const httpClient = axios.create({
 })
 
 httpClient.interceptors.request.use((config) => {
+  config.headers['X-Guest-Session-Id'] = getOrCreateGuestSessionId()
   const token = readSessionToken()
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
