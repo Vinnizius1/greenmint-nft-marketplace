@@ -14,6 +14,7 @@ export const MockScenarioStateSchema = z.object({
   jitterMs: z.number().int().min(0).max(5_000),
   outOfOrderSearch: z.boolean(),
   forceNextErrorStatus: z.union([z.null(), z.literal(500), z.literal(503)]),
+  forceNextErrorCount: z.number().int().min(1).max(10).default(1),
   expireNextAuthRequest: z.boolean(),
   orderSettlementMode: OrderSettlementModeSchema,
   settlementDelayMs: z.number().int().min(0).max(15_000),

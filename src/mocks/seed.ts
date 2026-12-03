@@ -81,6 +81,7 @@ export function createDefaultScenarioState(): MockScenarioState {
     jitterMs: 0,
     outOfOrderSearch: false,
     forceNextErrorStatus: null,
+    forceNextErrorCount: 1,
     expireNextAuthRequest: false,
     orderSettlementMode: 'instant_confirm',
     settlementDelayMs: 1200,

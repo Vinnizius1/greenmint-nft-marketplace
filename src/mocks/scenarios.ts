@@ -46,7 +46,13 @@ export async function applyNetworkScenario(
 
   if (!options.skipForceError && scenario.forceNextErrorStatus !== null) {
     const forcedStatus = scenario.forceNextErrorStatus
-    db.scenario.forceNextErrorStatus = null
+    const remaining = (scenario.forceNextErrorCount ?? 1) - 1
+    if (remaining <= 0) {
+      db.scenario.forceNextErrorStatus = null
+      db.scenario.forceNextErrorCount = 1
+    } else {
+      db.scenario.forceNextErrorCount = remaining
+    }
     saveMockDb(db)
 
     return {

@@ -3,6 +3,8 @@ import { z } from 'zod'
 import {
   EthDecimalSchema,
   MockScenarioStateSchema,
+  NftUpdatedEventSchema,
+  OrderUpdatedEventSchema,
   type NftUpdatedEvent,
   type OrderUpdatedEvent,
 } from '@/shared/contracts'
@@ -16,7 +18,7 @@ import {
   resetMockState,
   saveMockDb,
 } from '../db'
-import { broadcastRealtimeEvent } from '../ws-hub'
+import { broadcastRealtimeEvent, disconnectAllSocketClients } from '../ws-hub'
 
 const MutateNftRequestSchema = z.object({
   nftId: z.string().min(1),
@@ -172,5 +174,21 @@ export const scenarioHandlers = [
 
     broadcastRealtimeEvent('order.updated', eventPayload)
     return HttpResponse.json({ order, event: eventPayload })
+  }),
+
+  http.post('*/__mock/emit-event', async ({ request }) => {
+    const body = await request.json().catch(() => null)
+    const parsed = z.union([NftUpdatedEventSchema, OrderUpdatedEventSchema]).safeParse(body)
+    if (!parsed.success) {
+      return jsonError(422, 'VALIDATION_ERROR', 'Payload de evento Socket.IO inválido.')
+    }
+
+    broadcastRealtimeEvent(parsed.data.eventType, parsed.data)
+    return HttpResponse.json({ emitted: true, event: parsed.data })
+  }),
+
+  http.post('*/__mock/drop-ws', () => {
+    const closed = disconnectAllSocketClients()
+    return HttpResponse.json({ closed })
   }),
 ]

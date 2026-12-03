@@ -228,6 +228,7 @@ export function EvaluatorScenarioPanel() {
                       updateScenarioMutation.mutate({
                         forceNextErrorStatus:
                           value === '500' ? 500 : value === '503' ? 503 : null,
+                        forceNextErrorCount: value === '503' ? 3 : 1,
                       })
                     }
                   >
