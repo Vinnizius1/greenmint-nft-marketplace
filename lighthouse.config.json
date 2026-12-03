@@ -1,0 +1,59 @@
+{
+  "baseUrl": "http://127.0.0.1:4173",
+  "runsPerMatrix": 3,
+  "outputDir": "reports/lighthouse",
+  "thresholds": {
+    "performance": 90,
+    "accessibility": 95,
+    "best-practices": 95,
+    "seo": 90
+  },
+  "routes": [
+    {
+      "id": "home",
+      "label": "Início",
+      "path": "/?clean=1"
+    },
+    {
+      "id": "detail",
+      "label": "Detalhes do NFT",
+      "path": "/nfts/emerald-ape-042?clean=1"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "mobile",
+      "label": "Mobile",
+      "formFactor": "mobile",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 2,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    {
+      "id": "desktop",
+      "label": "Desktop",
+      "formFactor": "desktop",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "cpuSlowdownMultiplier": 1,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0
+      }
+    }
+  ]
+}

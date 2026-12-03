@@ -141,9 +141,10 @@ test.describe('Cenários 9, 10, 11 e 12 — Tempo Real Socket.IO, A11y e Resili�
   test('Cenário 11: navegação por teclado, foco em diálogos/drawers e validação acessível de formulários', async ({
     page,
   }) => {
-    // 1) Skip-link e foco por teclado
-    await page.keyboard.press('Tab')
+    // 1) Skip-link e foco por teclado (aguarda React montar após boot do MSW)
     const skipLink = page.getByRole('link', { name: 'Pular para o conteúdo principal' })
+    await expect(skipLink).toBeAttached()
+    await page.keyboard.press('Tab')
     await expect(skipLink).toBeFocused()
 
     // 2) Abrir diálogo/drawer por teclado e fechar com Escape restaurando o foco

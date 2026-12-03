@@ -110,7 +110,7 @@ function NftDetailPage() {
   if (detailQuery.isPending) {
     return (
       <section className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-[120px] lg:py-12">
-        <div className="mx-auto max-w-[1200px] space-y-8">
+        <div className="mx-auto max-w-[1200px] space-y-14">
           <Skeleton className="h-5 w-64" />
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
             <Skeleton className="h-[444px] rounded-xl lg:col-span-6" />
@@ -118,9 +118,17 @@ function NftDetailPage() {
               <Skeleton className="h-9 w-3/4" />
               <Skeleton className="h-7 w-40" />
               <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-20 w-full" />
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-11 w-full" />
+              <Skeleton className="h-32 w-full" />
             </div>
+          </div>
+          <Skeleton className="h-[240px] w-full rounded-xl" />
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+            {Array.from({ length: 5 }).map((_, idx) => (
+              <Skeleton key={idx} className="h-[340px] rounded-xl" />
+            ))}
           </div>
         </div>
       </section>

@@ -1,0 +1,291 @@
+{
+  "generatedAt": "2026-12-03T15:15:28.840Z",
+  "environment": {
+    "os": "win32 10.0.26300 (x64)",
+    "node": "v22.13.0",
+    "chrome": "Chrome/158.0.8127.89",
+    "lighthouse": "^13.6.0",
+    "mswActive": true,
+    "cleanMode": true
+  },
+  "thresholds": {
+    "performance": 90,
+    "accessibility": 95,
+    "best-practices": 95,
+    "seo": 90
+  },
+  "matrices": [
+    {
+      "matrixId": "home-mobile",
+      "route": "Início",
+      "path": "/?clean=1",
+      "profile": "Mobile",
+      "url": "http://127.0.0.1:4173/?clean=1",
+      "runs": [
+        {
+          "run": 1,
+          "scores": {
+            "performance": 84,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "metrics": {
+            "lcpMs": 3911,
+            "cls": 0.0169,
+            "tbtMs": 74
+          }
+        },
+        {
+          "run": 2,
+          "scores": {
+            "performance": 84,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "metrics": {
+            "lcpMs": 3921,
+            "cls": 0.0169,
+            "tbtMs": 88
+          }
+        },
+        {
+          "run": 3,
+          "scores": {
+            "performance": 84,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "metrics": {
+            "lcpMs": 3932,
+            "cls": 0.0169,
+            "tbtMs": 97
+          }
+        }
+      ],
+      "medians": {
+        "scores": {
+          "performance": 84,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "lcpMs": 3921,
+          "cls": 0.0169,
+          "tbtMs": 88
+        }
+      },
+      "reports": {
+        "html": "reports/lighthouse/home-mobile.report.html",
+        "json": "reports/lighthouse/home-mobile.report.json"
+      }
+    },
+    {
+      "matrixId": "home-desktop",
+      "route": "Início",
+      "path": "/?clean=1",
+      "profile": "Desktop",
+      "url": "http://127.0.0.1:4173/?clean=1",
+      "runs": [
+        {
+          "run": 1,
+          "scores": {
+            "performance": 99,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "metrics": {
+            "lcpMs": 974,
+            "cls": 0.0006,
+            "tbtMs": 0
+          }
+        },
+        {
+          "run": 2,
+          "scores": {
+            "performance": 98,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "metrics": {
+            "lcpMs": 1105,
+            "cls": 0.0005,
+            "tbtMs": 0
+          }
+        },
+        {
+          "run": 3,
+          "scores": {
+            "performance": 98,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "metrics": {
+            "lcpMs": 1123,
+            "cls": 0.0005,
+            "tbtMs": 0
+          }
+        }
+      ],
+      "medians": {
+        "scores": {
+          "performance": 98,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "lcpMs": 1105,
+          "cls": 0.0005,
+          "tbtMs": 0
+        }
+      },
+      "reports": {
+        "html": "reports/lighthouse/home-desktop.report.html",
+        "json": "reports/lighthouse/home-desktop.report.json"
+      }
+    },
+    {
+      "matrixId": "detail-mobile",
+      "route": "Detalhes do NFT",
+      "path": "/nfts/emerald-ape-042?clean=1",
+      "profile": "Mobile",
+      "url": "http://127.0.0.1:4173/nfts/emerald-ape-042?clean=1",
+      "runs": [
+        {
+          "run": 1,
+          "scores": {
+            "performance": 87,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "metrics": {
+            "lcpMs": 3977,
+            "cls": 0.0009,
+            "tbtMs": 114
+          }
+        },
+        {
+          "run": 2,
+          "scores": {
+            "performance": 85,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "metrics": {
+            "lcpMs": 4215,
+            "cls": 0.0003,
+            "tbtMs": 109
+          }
+        },
+        {
+          "run": 3,
+          "scores": {
+            "performance": 86,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "metrics": {
+            "lcpMs": 3974,
+            "cls": 0.0003,
+            "tbtMs": 126
+          }
+        }
+      ],
+      "medians": {
+        "scores": {
+          "performance": 86,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "lcpMs": 3977,
+          "cls": 0.0003,
+          "tbtMs": 114
+        }
+      },
+      "reports": {
+        "html": "reports/lighthouse/detail-mobile.report.html",
+        "json": "reports/lighthouse/detail-mobile.report.json"
+      }
+    },
+    {
+      "matrixId": "detail-desktop",
+      "route": "Detalhes do NFT",
+      "path": "/nfts/emerald-ape-042?clean=1",
+      "profile": "Desktop",
+      "url": "http://127.0.0.1:4173/nfts/emerald-ape-042?clean=1",
+      "runs": [
+        {
+          "run": 1,
+          "scores": {
+            "performance": 98,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "metrics": {
+            "lcpMs": 1070,
+            "cls": 0.0007,
+            "tbtMs": 0
+          }
+        },
+        {
+          "run": 2,
+          "scores": {
+            "performance": 99,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "metrics": {
+            "lcpMs": 1014,
+            "cls": 0.0002,
+            "tbtMs": 0
+          }
+        },
+        {
+          "run": 3,
+          "scores": {
+            "performance": 98,
+            "accessibility": 100,
+            "best-practices": 100,
+            "seo": 100
+          },
+          "metrics": {
+            "lcpMs": 1059,
+            "cls": 0.0004,
+            "tbtMs": 0
+          }
+        }
+      ],
+      "medians": {
+        "scores": {
+          "performance": 98,
+          "accessibility": 100,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "lcpMs": 1059,
+          "cls": 0.0004,
+          "tbtMs": 0
+        }
+      },
+      "reports": {
+        "html": "reports/lighthouse/detail-desktop.report.html",
+        "json": "reports/lighthouse/detail-desktop.report.json"
+      }
+    }
+  ]
+}

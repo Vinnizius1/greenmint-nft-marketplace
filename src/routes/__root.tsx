@@ -1,12 +1,32 @@
+import { lazy, Suspense } from 'react'
 import type { QueryClient } from '@tanstack/react-query'
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { createRootRouteWithContext, Link, Outlet, useLocation } from '@tanstack/react-router'
-import { TanStackRouterDevtools } from '@tanstack/router-devtools'
 import { Toaster } from 'sonner'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { SiteHeader } from '@/components/layout/site-header'
 import { Button } from '@/components/ui/button'
-import { EvaluatorScenarioPanel } from '@/features/scenario/evaluator-panel'
+
+const LazyEvaluatorScenarioPanel = lazy(async () => {
+  const mod = await import('@/features/scenario/evaluator-panel')
+  return { default: mod.EvaluatorScenarioPanel }
+})
+
+const LazyDevTools = import.meta.env.DEV
+  ? lazy(async () => {
+      const [{ ReactQueryDevtools }, { TanStackRouterDevtools }] = await Promise.all([
+        import('@tanstack/react-query-devtools'),
+        import('@tanstack/router-devtools'),
+      ])
+      return {
+        default: () => (
+          <>
+            <ReactQueryDevtools buttonPosition="bottom-left" />
+            <TanStackRouterDevtools position="bottom-right" />
+          </>
+        ),
+      }
+    })
+  : null
 
 export interface RouterContext {
   queryClient: QueryClient
@@ -30,7 +50,11 @@ function RootLayout() {
       </main>
 
       <SiteFooter />
-      <EvaluatorScenarioPanel />
+      {!isCleanMode ? (
+        <Suspense fallback={null}>
+          <LazyEvaluatorScenarioPanel />
+        </Suspense>
+      ) : null}
 
       <Toaster
         position="bottom-right"
@@ -43,11 +67,10 @@ function RootLayout() {
         }}
       />
 
-      {import.meta.env.DEV && !isCleanMode ? (
-        <>
-          <ReactQueryDevtools buttonPosition="bottom-left" />
-          <TanStackRouterDevtools position="bottom-right" />
-        </>
+      {LazyDevTools && !isCleanMode ? (
+        <Suspense fallback={null}>
+          <LazyDevTools />
+        </Suspense>
       ) : null}
     </div>
   )
