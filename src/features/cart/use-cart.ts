@@ -3,10 +3,14 @@ import { useCurrentUser } from '@/features/auth/session-store'
 import { httpClient } from '@/shared/api/http-client'
 import { queryKeys } from '@/shared/api/query-keys'
 import {
+  CartQuoteSchema,
   CartResponseSchema,
+  type BlockchainNetwork,
+  type CartQuote,
   type CartResponse,
   type UpsertCartItemRequest,
 } from '@/shared/contracts'
+import { cartPreferencesStore } from './cart-preferences-store'
 
 export function useCartOwnerScope(): string {
   const user = useCurrentUser()
@@ -31,6 +35,53 @@ export function useCartQuery() {
     ownerScope,
     totalQuantity,
   }
+}
+
+export function useCartQuoteQuery(options: {
+  network: BlockchainNetwork
+  couponCode: string | null
+  enabled?: boolean
+}) {
+  const ownerScope = useCartOwnerScope()
+
+  return useQuery({
+    queryKey: queryKeys.cart.quote(ownerScope, options.network, options.couponCode),
+    enabled: options.enabled ?? true,
+    queryFn: async ({ signal }) => {
+      const response = await httpClient.post<CartQuote>(
+        '/cart/quote',
+        {
+          network: options.network,
+          couponCode: options.couponCode,
+        },
+        { signal },
+      )
+      return CartQuoteSchema.parse(response.data)
+    },
+  })
+}
+
+export function useApplyCouponMutation() {
+  const queryClient = useQueryClient()
+  const ownerScope = useCartOwnerScope()
+
+  return useMutation({
+    mutationFn: async (params: { couponCode: string; network: BlockchainNetwork }) => {
+      const normalized = params.couponCode.trim().toUpperCase()
+      const response = await httpClient.post<CartQuote>('/cart/quote', {
+        couponCode: normalized,
+        network: params.network,
+      })
+      return CartQuoteSchema.parse(response.data)
+    },
+    onSuccess: (quote, variables) => {
+      cartPreferencesStore.setCouponCode(quote.couponCode)
+      queryClient.setQueryData(
+        queryKeys.cart.quote(ownerScope, variables.network, quote.couponCode),
+        quote,
+      )
+    },
+  })
 }
 
 export function useUpsertCartItemMutation() {

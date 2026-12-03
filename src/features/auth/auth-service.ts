@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { cartPreferencesStore } from '@/features/cart/cart-preferences-store'
 import {
   configureHttpAuthHooks,
   httpClient,
@@ -99,6 +100,7 @@ async function finalizeAuthenticatedTransition(
   if (previousUserId && previousUserId !== session.user.id) {
     realtimeSocket.disconnect()
     clearPrivateSessionCache(queryClient)
+    cartPreferencesStore.clear()
   }
 
   sessionStore.setSession(session)
@@ -148,6 +150,7 @@ export async function performLogout(queryClient: QueryClient): Promise<void> {
   realtimeSocket.disconnect()
   sessionStore.clearSession()
   clearPrivateSessionCache(queryClient)
+  cartPreferencesStore.clear()
   rotateGuestSession()
   realtimeSocket.syncSession({ userId: null, token: null, queryClient })
   void queryClient.invalidateQueries({ queryKey: ['cart'] })
