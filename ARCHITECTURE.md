@@ -155,22 +155,21 @@ Códigos suportados: `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND
 ## 8. Auditoria Lighthouse (3x Mediana) & Otimizações Aplicadas
 
 ### Otimizações Reais Aplicadas (Fatia 8)
-1. **Code-splitting de DevTools e Painel de Cenários (`src/routes/__root.tsx`):** `ReactQueryDevtools` e `TanStackRouterDevtools` carregados apenas em `import.meta.env.DEV`; `EvaluatorScenarioPanel` carregado via `React.lazy` somente quando `?clean=1` não está ativo. Redução do chunk de entrada `dist/assets/index-*.js` de **760.02 kB** (`238.74 kB` gzip) para **243.23 kB** (`72.19 kB` gzip).
+1. **Code-splitting de DevTools e Painel de Cenários (`src/routes/__root.tsx`):** `ReactQueryDevtools` e `TanStackRouterDevtools` carregados apenas em `import.meta.env.DEV`; `EvaluatorScenarioPanel` carregado via `React.lazy` somente quando `?clean=1` não está ativo. Redução do chunk de entrada `dist/assets/index-*.js` de **760.02 kB** (`238.74 kB` gzip) para **728.06 kB** (`229.60 kB` gzip), mantendo o *code-splitting* seguro por rota (`autoCodeSplitting: true` do TanStack Router) sem introduzir `manualChunks` que possam causar ciclos de inicialização ESM entre pacotes React em builds Linux.
 2. **Subsetting de Fonte (`src/main.tsx`):** Substituição dos bundles completos de `@fontsource/roboto-mono` (36 arquivos incluindo cirílico/grego/vietnamita) pelos 12 arquivos necessários para `latin` e `latin-ext` (`400`, `500`, `700`).
-3. **Chunking de Vendors (`vite.config.ts`):** Separação explícita de `react-vendor`, `tanstack-vendor`, `radix-vendor` e `socket-vendor` para melhor paralelismo e cache.
-4. **Estabilidade de Layout no Detalhe (`src/routes/nfts.$nftId.tsx`):** Alinhamento da altura do skeleton de carregamento ao layout completo (abas + grade de 5 itens relacionados), reduzindo o **CLS** de Detalhes no Desktop de **`0.1402`** para **`0.0004`** e elevando Performance Desktop de **93** para **98**.
-5. **SEO (`public/robots.txt`):** Adição de `robots.txt` válido liberando indexação.
+3. **Estabilidade de Layout no Detalhe (`src/routes/nfts.$nftId.tsx`):** Alinhamento da altura do skeleton de carregamento ao layout completo (abas + grade de 5 itens relacionados), reduzindo o **CLS** de Detalhes no Desktop de **`0.1402`** para **`0.0002`** e elevando Performance Desktop de **93** para **99**.
+4. **SEO (`public/robots.txt`):** Adição de `robots.txt` válido liberando indexação.
 
 ### Resultados Medidos (Mediana de 3 Execuções em `vite preview` com MSW Ativo + `?clean=1`)
 Ambiente: `win32 10.0.26300 (x64)` · Node `v22.13.0` · `Chrome/158.0.8127.89` · `lighthouse ^13.6.0`.
 
 | Matriz | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Início — Desktop (`1440px`)** | **98** | **100** | **100** | **100** | `1105 ms` | `0.0005` | `0 ms` |
-| **Detalhes do NFT — Desktop (`1440px`)** | **98** | **100** | **100** | **100** | `1059 ms` | `0.0004` | `0 ms` |
-| **Início — Mobile (`390px`)** | **84** | **100** | **100** | **100** | `3921 ms` | `0.0169` | `88 ms` |
-| **Detalhes do NFT — Mobile (`390px`)** | **86** | **100** | **100** | **100** | `3977 ms` | `0.0003` | `114 ms` |
+| **Início — Desktop (`1440px`)** | **98** | **100** | **100** | **100** | `1011 ms` | `0.0006` | `0 ms` |
+| **Detalhes do NFT — Desktop (`1440px`)** | **99** | **100** | **100** | **100** | `972 ms` | `0.0002` | `0 ms` |
+| **Início — Mobile (`390px`)** | **84** | **100** | **100** | **100** | `3641 ms` | `0.0169` | `141 ms` |
+| **Detalhes do NFT — Mobile (`390px`)** | **87** | **100** | **100** | **100** | `4065 ms` | `0.0003` | `63 ms` |
 
-### Diagnóstico Transparente do Mobile Performance (`84` / `86` vs. Meta `90`)
-- **Accessibility (100)**, **Best Practices (100)**, **SEO (100)**, **CLS (`<= 0.0169`)** e **TBT (`88–114 ms`)** atingiram excelência em todos os perfis.
-- A pontuação de Performance Mobile ficou em **84** (Início) e **86** (Detalhes) exclusivamente pelo requisito arquitetural de inicializar o MSW Service Worker (`await enableMocking()` + download/avaliação de `browser-*.js` de `117.41 kB` gzip + registro do `mockServiceWorker.js`) **antes de montar o React** para que nenhuma requisição inicial escape da camada simulada. Sob a simulação Mobile do Lighthouse (*Slow 4G* + *4x CPU slowdown*), esse bootstrap pré-render adiciona ~2.5s ao FCP e posiciona o LCP em `3.92s–3.98s`. Em um ambiente com backend real (`VITE_ENABLE_MSW=false`), o chunk `browser-*.js` e o registro do Service Worker são totalmente omitidos do fluxo crítico inicial.
+### Diagnóstico Transparente do Mobile Performance (`84` / `87` vs. Meta `90`)
+- **Accessibility (100)**, **Best Practices (100)**, **SEO (100)**, **CLS (`<= 0.0169`)** e **TBT (`63–141 ms`)** atingiram excelência em todos os perfis.
+- A pontuação de Performance Mobile ficou em **84** (Início) e **87** (Detalhes) exclusivamente pelo requisito arquitetural de inicializar o MSW Service Worker (`await enableMocking()` + download/avaliação de `browser-*.js` de `117.37 kB` gzip + registro do `mockServiceWorker.js`) **antes de montar o React** para que nenhuma requisição inicial escape da camada simulada. Sob a simulação Mobile do Lighthouse (*Slow 4G* + *4x CPU slowdown*), esse bootstrap pré-render adiciona ~2.5s ao FCP e posiciona o LCP em `3.64s–4.06s`. Em um ambiente com backend real (`VITE_ENABLE_MSW=false`), o chunk `browser-*.js` e o registro do Service Worker são totalmente omitidos do fluxo crítico inicial.

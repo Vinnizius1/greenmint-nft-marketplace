@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T15:15:28.840Z",
+  "generatedAt": "2026-12-03T15:36:42.980Z",
   "environment": {
     "os": "win32 10.0.26300 (x64)",
     "node": "v22.13.0",
@@ -25,15 +25,15 @@
         {
           "run": 1,
           "scores": {
-            "performance": 84,
+            "performance": 86,
             "accessibility": 100,
             "best-practices": 100,
             "seo": 100
           },
           "metrics": {
-            "lcpMs": 3911,
+            "lcpMs": 3625,
             "cls": 0.0169,
-            "tbtMs": 74
+            "tbtMs": 80
           }
         },
         {
@@ -45,23 +45,23 @@
             "seo": 100
           },
           "metrics": {
-            "lcpMs": 3921,
+            "lcpMs": 3641,
             "cls": 0.0169,
-            "tbtMs": 88
+            "tbtMs": 146
           }
         },
         {
           "run": 3,
           "scores": {
-            "performance": 84,
+            "performance": 83,
             "accessibility": 100,
             "best-practices": 100,
             "seo": 100
           },
           "metrics": {
-            "lcpMs": 3932,
+            "lcpMs": 3818,
             "cls": 0.0169,
-            "tbtMs": 97
+            "tbtMs": 141
           }
         }
       ],
@@ -73,9 +73,9 @@
           "seo": 100
         },
         "metrics": {
-          "lcpMs": 3921,
+          "lcpMs": 3641,
           "cls": 0.0169,
-          "tbtMs": 88
+          "tbtMs": 141
         }
       },
       "reports": {
@@ -93,13 +93,13 @@
         {
           "run": 1,
           "scores": {
-            "performance": 99,
+            "performance": 98,
             "accessibility": 100,
             "best-practices": 100,
             "seo": 100
           },
           "metrics": {
-            "lcpMs": 974,
+            "lcpMs": 1016,
             "cls": 0.0006,
             "tbtMs": 0
           }
@@ -113,7 +113,7 @@
             "seo": 100
           },
           "metrics": {
-            "lcpMs": 1105,
+            "lcpMs": 1011,
             "cls": 0.0005,
             "tbtMs": 0
           }
@@ -121,14 +121,14 @@
         {
           "run": 3,
           "scores": {
-            "performance": 98,
+            "performance": 99,
             "accessibility": 100,
             "best-practices": 100,
             "seo": 100
           },
           "metrics": {
-            "lcpMs": 1123,
-            "cls": 0.0005,
+            "lcpMs": 990,
+            "cls": 0.0006,
             "tbtMs": 0
           }
         }
@@ -141,8 +141,8 @@
           "seo": 100
         },
         "metrics": {
-          "lcpMs": 1105,
-          "cls": 0.0005,
+          "lcpMs": 1011,
+          "cls": 0.0006,
           "tbtMs": 0
         }
       },
@@ -167,51 +167,51 @@
             "seo": 100
           },
           "metrics": {
-            "lcpMs": 3977,
-            "cls": 0.0009,
-            "tbtMs": 114
+            "lcpMs": 4105,
+            "cls": 0.0003,
+            "tbtMs": 47
           }
         },
         {
           "run": 2,
           "scores": {
-            "performance": 85,
+            "performance": 87,
             "accessibility": 100,
             "best-practices": 100,
             "seo": 100
           },
           "metrics": {
-            "lcpMs": 4215,
-            "cls": 0.0003,
-            "tbtMs": 109
+            "lcpMs": 4065,
+            "cls": 0,
+            "tbtMs": 63
           }
         },
         {
           "run": 3,
           "scores": {
-            "performance": 86,
+            "performance": 88,
             "accessibility": 100,
             "best-practices": 100,
             "seo": 100
           },
           "metrics": {
-            "lcpMs": 3974,
-            "cls": 0.0003,
-            "tbtMs": 126
+            "lcpMs": 3955,
+            "cls": 0.0009,
+            "tbtMs": 64
           }
         }
       ],
       "medians": {
         "scores": {
-          "performance": 86,
+          "performance": 87,
           "accessibility": 100,
           "best-practices": 100,
           "seo": 100
         },
         "metrics": {
-          "lcpMs": 3977,
+          "lcpMs": 4065,
           "cls": 0.0003,
-          "tbtMs": 114
+          "tbtMs": 63
         }
       },
       "reports": {
@@ -229,14 +229,14 @@
         {
           "run": 1,
           "scores": {
-            "performance": 98,
+            "performance": 99,
             "accessibility": 100,
             "best-practices": 100,
             "seo": 100
           },
           "metrics": {
-            "lcpMs": 1070,
-            "cls": 0.0007,
+            "lcpMs": 955,
+            "cls": 0.0001,
             "tbtMs": 0
           }
         },
@@ -249,7 +249,7 @@
             "seo": 100
           },
           "metrics": {
-            "lcpMs": 1014,
+            "lcpMs": 1012,
             "cls": 0.0002,
             "tbtMs": 0
           }
@@ -257,13 +257,13 @@
         {
           "run": 3,
           "scores": {
-            "performance": 98,
+            "performance": 99,
             "accessibility": 100,
             "best-practices": 100,
             "seo": 100
           },
           "metrics": {
-            "lcpMs": 1059,
+            "lcpMs": 972,
             "cls": 0.0004,
             "tbtMs": 0
           }
@@ -271,14 +271,14 @@
       ],
       "medians": {
         "scores": {
-          "performance": 98,
+          "performance": 99,
           "accessibility": 100,
           "best-practices": 100,
           "seo": 100
         },
         "metrics": {
-          "lcpMs": 1059,
-          "cls": 0.0004,
+          "lcpMs": 972,
+          "cls": 0.0002,
           "tbtMs": 0
         }
       },

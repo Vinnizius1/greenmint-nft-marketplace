@@ -22,26 +22,4 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (!id.includes('node_modules')) return undefined
-          if (id.includes('react-dom') || /node_modules[\\/]react[\\/]/.test(id)) {
-            return 'react-vendor'
-          }
-          if (id.includes('@tanstack')) {
-            return 'tanstack-vendor'
-          }
-          if (id.includes('@radix-ui')) {
-            return 'radix-vendor'
-          }
-          if (id.includes('socket.io-client') || id.includes('engine.io-client')) {
-            return 'socket-vendor'
-          }
-          return undefined
-        },
-      },
-    },
-  },
 })

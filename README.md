@@ -124,9 +124,9 @@ Executada com `pnpm run audit:lighthouse` (configuração versionada em `lightho
 
 | Rota & Perfil | Performance (Meta ≥ 90) | Accessibility (Meta ≥ 95) | Best Practices (Meta ≥ 95) | SEO (Meta ≥ 90) | LCP | CLS | TBT |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Início — Desktop (`1440px`)** | **98** | **100** | **100** | **100** | `1105 ms` | `0.0005` | `0 ms` |
-| **Detalhes do NFT — Desktop (`1440px`)** | **98** | **100** | **100** | **100** | `1059 ms` | `0.0004` | `0 ms` |
-| **Início — Mobile (`390px`)** | **84** | **100** | **100** | **100** | `3921 ms` | `0.0169` | `88 ms` |
-| **Detalhes do NFT — Mobile (`390px`)** | **86** | **100** | **100** | **100** | `3977 ms` | `0.0003` | `114 ms` |
+| **Início — Desktop (`1440px`)** | **98** | **100** | **100** | **100** | `1011 ms` | `0.0006` | `0 ms` |
+| **Detalhes do NFT — Desktop (`1440px`)** | **99** | **100** | **100** | **100** | `972 ms` | `0.0002` | `0 ms` |
+| **Início — Mobile (`390px`)** | **84** | **100** | **100** | **100** | `3641 ms` | `0.0169` | `141 ms` |
+| **Detalhes do NFT — Mobile (`390px`)** | **87** | **100** | **100** | **100** | `4065 ms` | `0.0003` | `63 ms` |
 
-> **Análise dos resultados Mobile (`84` / `86`):** Acessibilidade, Boas Práticas, SEO (`100/100/100`), CLS (`<= 0.0169`) e TBT (`88–114 ms`) superam todas as metas. A diferença no Mobile Performance decorre exclusivamente da inicialização obrigatória do MSW Service Worker antes da montagem do React (`await enableMocking()`, carregando `browser-*.js` de `117.41 kB` gzip + registro do `mockServiceWorker.js` para garantir interceptação de rede em produção), o que adiciona ~2.5s ao FCP sob a simulação *Slow 4G + 4x CPU* do Lighthouse. Veja os detalhes completos em [ARCHITECTURE.md](./ARCHITECTURE.md#8-auditoria-lighthouse-3x-mediana--otimizações-aplicadas).
+> **Análise dos resultados Mobile (`84` / `87`):** Acessibilidade, Boas Práticas, SEO (`100/100/100`), CLS (`<= 0.0169`) e TBT (`63–141 ms`) superam todas as metas. A diferença no Mobile Performance decorre exclusivamente da inicialização obrigatória do MSW Service Worker antes da montagem do React (`await enableMocking()`, carregando `browser-*.js` de `117.37 kB` gzip + registro do `mockServiceWorker.js` para garantir interceptação de rede em produção), o que adiciona ~2.5s ao FCP sob a simulação *Slow 4G + 4x CPU* do Lighthouse. Veja os detalhes completos em [ARCHITECTURE.md](./ARCHITECTURE.md#8-auditoria-lighthouse-3x-mediana--otimizações-aplicadas).
