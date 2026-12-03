@@ -35,6 +35,11 @@ export interface StoredIdempotencyRecord {
   orderId: string
 }
 
+export interface StoredPendingSettlement {
+  outcome: 'confirmed' | 'rejected'
+  settleAt: number
+}
+
 export interface MockDatabaseState {
   schemaVersion: number
   users: StoredUserRecord[]
@@ -46,6 +51,7 @@ export interface MockDatabaseState {
   coupons: StoredCouponRecord[]
   orders: OrderReceipt[]
   idempotency: Record<string, StoredIdempotencyRecord>
+  pendingSettlements: Record<string, StoredPendingSettlement>
   scenario: MockScenarioState
   eventSeq: number
 }
@@ -940,6 +946,7 @@ export function createSeedDatabase(): MockDatabaseState {
     ],
     orders: [],
     idempotency: {},
+    pendingSettlements: {},
     scenario: createDefaultScenarioState(),
     eventSeq: 1,
   }

@@ -613,9 +613,16 @@ function ProfilePage() {
                           <strong className="text-accent-text">{order.totalEth} ETH</strong>
                         </p>
                       </div>
-                      <span className="text-xs text-text-muted">
-                        {new Date(order.createdAt).toLocaleString('pt-BR')}
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs text-text-muted">
+                          {new Date(order.createdAt).toLocaleString('pt-BR')}
+                        </span>
+                        <Button asChild variant="outline" size="sm">
+                          <Link to="/orders/$orderId" params={{ orderId: order.id }}>
+                            {order.status === 'confirmed' ? 'Ver recibo' : 'Ver detalhes'}
+                          </Link>
+                        </Button>
+                      </div>
                     </CardContent>
                   </Card>
                 ))}

@@ -1,5 +1,6 @@
 import { toSocketIo } from '@mswjs/socket.io-binding'
 import { ws } from 'msw'
+import { resumePendingSettlements } from './handlers/orders.handlers'
 
 type SocketIoClientChannel = ReturnType<typeof toSocketIo>['client']
 
@@ -34,6 +35,7 @@ export const wsHandlers = [
 
     const { client } = toSocketIo(connection)
     activeClients.add(client)
+    resumePendingSettlements()
 
     // Keep Engine.IO v4 heartbeat alive during long browser sessions
     connection.client.addEventListener('message', (event) => {

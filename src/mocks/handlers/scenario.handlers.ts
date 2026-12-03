@@ -12,6 +12,7 @@ import {
   getMockDb,
   jsonError,
   nextEventId,
+  releasePendingSettlement,
   resetMockState,
   saveMockDb,
 } from '../db'
@@ -148,6 +149,8 @@ export const scenarioHandlers = [
 
     order.version += 1
     order.updatedAt = now
+    delete db.pendingSettlements[order.id]
+    releasePendingSettlement(order.id)
     saveMockDb(db)
 
     const eventPayload: OrderUpdatedEvent = {

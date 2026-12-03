@@ -7,11 +7,13 @@ import {
 import {
   applyConfirmedOrderStockAndCartDeduction,
   buildQuoteForOwner,
+  claimPendingSettlement,
   computeDeterministicHash,
   getMockDb,
   jsonError,
   nextEventId,
   registerSettlementTimer,
+  releasePendingSettlement,
   resolveAuthenticatedUser,
   saveMockDb,
   unregisterSettlementTimer,
@@ -24,63 +26,116 @@ function buildTxHash(orderId: string): string {
   return `0x${hex.slice(0, 4).toUpperCase()}...${hex.slice(-4).toUpperCase()}`
 }
 
-function scheduleDelayedSettlement(orderId: string, delayMs: number, outcome: 'confirmed' | 'rejected'): void {
-  const timer = setTimeout(() => {
-    unregisterSettlementTimer(timer)
-    const db = getMockDb()
-    const order = db.orders.find((o) => o.id === orderId)
-    if (!order || order.status !== 'pending') {
-      return
-    }
+function settlePendingOrderNow(orderId: string, outcome: 'confirmed' | 'rejected'): void {
+  releasePendingSettlement(orderId)
+  const db = getMockDb()
+  delete db.pendingSettlements[orderId]
 
-    const now = new Date().toISOString()
-    if (outcome === 'confirmed') {
-      // Final stock safety guard at settlement time
-      const hasStock = order.itemsSnapshot.every((item) => {
-        const nft = db.nfts.find((n) => n.id === item.nftId)
-        const ed = nft?.editions.find((e) => e.id === item.editionId)
-        return Boolean(ed && ed.availableSupply >= item.quantity)
-      })
+  const order = db.orders.find((o) => o.id === orderId)
+  if (!order || order.status !== 'pending') {
+    saveMockDb(db)
+    return
+  }
 
-      if (hasStock) {
-        order.status = 'confirmed'
-        order.txHash = buildTxHash(order.id)
-        order.explorerUrl = `https://etherscan.io/tx/${computeDeterministicHash(order.id)}a91fe82c`
-        order.failureReason = null
-        applyConfirmedOrderStockAndCartDeduction(db, order)
-      } else {
-        order.status = 'rejected'
-        order.failureReason = 'Estoque indisponível durante a confirmação na rede.'
-      }
+  const now = new Date().toISOString()
+  if (outcome === 'confirmed') {
+    // Final stock safety guard at settlement time
+    const hasStock = order.itemsSnapshot.every((item) => {
+      const nft = db.nfts.find((n) => n.id === item.nftId)
+      const ed = nft?.editions.find((e) => e.id === item.editionId)
+      return Boolean(ed && ed.availableSupply >= item.quantity)
+    })
+
+    if (hasStock) {
+      order.status = 'confirmed'
+      order.txHash = buildTxHash(order.id)
+      order.explorerUrl = `https://etherscan.io/tx/${computeDeterministicHash(order.id)}a91fe82c`
+      order.failureReason = null
+      applyConfirmedOrderStockAndCartDeduction(db, order)
     } else {
       order.status = 'rejected'
-      order.failureReason = 'Transação recusada pela rede simulada.'
+      order.failureReason = 'Estoque indisponível durante a confirmação na rede.'
     }
+  } else {
+    order.status = 'rejected'
+    order.failureReason = 'Transação recusada pela rede simulada.'
+  }
 
-    order.version += 1
-    order.updatedAt = now
-    saveMockDb(db)
+  order.version += 1
+  order.updatedAt = now
+  saveMockDb(db)
 
-    const eventPayload: OrderUpdatedEvent = {
-      eventType: 'order.updated',
-      eventId: nextEventId('ord'),
-      entityId: order.id,
-      targetUserId: order.userId,
-      version: order.version,
-      occurredAt: now,
-      payload: {
-        orderId: order.id,
-        status: order.status,
-        txHash: order.txHash,
-        explorerUrl: order.explorerUrl,
-        failureReason: order.failureReason,
-        updatedAt: now,
-      },
-    }
-    broadcastRealtimeEvent('order.updated', eventPayload)
+  const eventPayload: OrderUpdatedEvent = {
+    eventType: 'order.updated',
+    eventId: nextEventId('ord'),
+    entityId: order.id,
+    targetUserId: order.userId,
+    version: order.version,
+    occurredAt: now,
+    payload: {
+      orderId: order.id,
+      status: order.status,
+      txHash: order.txHash,
+      explorerUrl: order.explorerUrl,
+      failureReason: order.failureReason,
+      updatedAt: now,
+    },
+  }
+  broadcastRealtimeEvent('order.updated', eventPayload)
+}
+
+function scheduleSettlementTimeout(
+  orderId: string,
+  delayMs: number,
+  outcome: 'confirmed' | 'rejected',
+): void {
+  if (!claimPendingSettlement(orderId)) {
+    return
+  }
+
+  const timer = setTimeout(() => {
+    unregisterSettlementTimer(timer)
+    settlePendingOrderNow(orderId, outcome)
   }, delayMs)
 
   registerSettlementTimer(timer)
+}
+
+function scheduleDelayedSettlement(
+  orderId: string,
+  delayMs: number,
+  outcome: 'confirmed' | 'rejected',
+): void {
+  const db = getMockDb()
+  db.pendingSettlements[orderId] = {
+    outcome,
+    settleAt: Date.now() + delayMs,
+  }
+  saveMockDb(db)
+  scheduleSettlementTimeout(orderId, delayMs, outcome)
+}
+
+export function resumePendingSettlements(): void {
+  const db = getMockDb()
+  const entries = Object.entries(db.pendingSettlements)
+  if (entries.length === 0) return
+
+  let mutated = false
+  for (const [orderId, info] of entries) {
+    const order = db.orders.find((o) => o.id === orderId)
+    if (!order || order.status !== 'pending') {
+      delete db.pendingSettlements[orderId]
+      releasePendingSettlement(orderId)
+      mutated = true
+      continue
+    }
+    const remainingMs = Math.max(150, info.settleAt - Date.now())
+    scheduleSettlementTimeout(orderId, remainingMs, info.outcome)
+  }
+
+  if (mutated) {
+    saveMockDb(db)
+  }
 }
 
 export const ordersHandlers = [
@@ -287,6 +342,7 @@ export const ordersHandlers = [
       return jsonError(401, 'UNAUTHORIZED', 'Faça login para visualizar seus pedidos.')
     }
 
+    resumePendingSettlements()
     const db = getMockDb()
     const orders = db.orders.filter((o) => o.userId === auth.user.id)
     return HttpResponse.json({ orders })
@@ -301,6 +357,7 @@ export const ordersHandlers = [
       return jsonError(401, 'UNAUTHORIZED', 'Faça login para visualizar este pedido.')
     }
 
+    resumePendingSettlements()
     const orderId = String(params['orderId'] ?? '')
     const db = getMockDb()
     const order = db.orders.find((o) => o.id === orderId)

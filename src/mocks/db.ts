@@ -19,6 +19,7 @@ const STORAGE_KEY = 'kurio.mock.db.v1'
 
 let memoryDb: MockDatabaseState | null = null
 const activeSettlementTimers = new Set<ReturnType<typeof setTimeout>>()
+const activePendingSettlementIds = new Set<string>()
 
 function hasLocalStorage(): boolean {
   try {
@@ -35,6 +36,9 @@ export function getMockDb(): MockDatabaseState {
       try {
         const parsed = JSON.parse(raw) as MockDatabaseState
         if (parsed && parsed.schemaVersion === 1 && Array.isArray(parsed.nfts)) {
+          if (!parsed.pendingSettlements) {
+            parsed.pendingSettlements = {}
+          }
           memoryDb = parsed
           return parsed
         }
@@ -68,10 +72,23 @@ export function resetMockState(): MockDatabaseState {
     clearTimeout(timer)
   }
   activeSettlementTimers.clear()
+  activePendingSettlementIds.clear()
 
   const seeded = createSeedDatabase()
   saveMockDb(seeded)
   return seeded
+}
+
+export function claimPendingSettlement(orderId: string): boolean {
+  if (activePendingSettlementIds.has(orderId)) {
+    return false
+  }
+  activePendingSettlementIds.add(orderId)
+  return true
+}
+
+export function releasePendingSettlement(orderId: string): void {
+  activePendingSettlementIds.delete(orderId)
 }
 
 export function registerSettlementTimer(timer: ReturnType<typeof setTimeout>): void {

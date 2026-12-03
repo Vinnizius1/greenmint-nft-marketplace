@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
-import { Radio, RotateCcw, SlidersHorizontal, Zap } from 'lucide-react'
+import { Radio, RefreshCw, RotateCcw, SlidersHorizontal, Zap } from 'lucide-react'
 import { toast } from 'sonner'
+import { z } from 'zod'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useCurrentUser } from '@/features/auth/session-store'
 import { httpClient } from '@/shared/api/http-client'
 import { queryKeys } from '@/shared/api/query-keys'
 import {
@@ -30,7 +32,9 @@ import {
 } from '@/shared/api/socket-client'
 import {
   MockScenarioStateSchema,
+  OrderReceiptSchema,
   type MockScenarioState,
+  type OrderReceipt,
   type OrderSettlementMode,
 } from '@/shared/contracts'
 
@@ -44,6 +48,7 @@ const STATUS_LABELS: Record<RealtimeConnectionStatus, string> = {
 export function EvaluatorScenarioPanel() {
   const location = useLocation()
   const queryClient = useQueryClient()
+  const currentUser = useCurrentUser()
   const [open, setOpen] = useState(false)
   const [wsStatus, setWsStatus] = useState<RealtimeConnectionStatus>(() =>
     realtimeSocket.getStatus(),
@@ -113,6 +118,42 @@ export function EvaluatorScenarioPanel() {
       toast.success('Banco simulado restaurado para o seed inicial.')
     },
   })
+
+  const ordersQuery = useQuery({
+    queryKey: queryKeys.orders.list(currentUser?.id ?? ''),
+    enabled: !isCleanMode && open && Boolean(currentUser?.id),
+    queryFn: async ({ signal }) => {
+      const response = await httpClient.get<{ orders: OrderReceipt[] }>('/orders', { signal })
+      return z.array(OrderReceiptSchema).parse(response.data.orders)
+    },
+  })
+
+  const settleOrderMutation = useMutation({
+    mutationFn: async (params: { orderId: string; status: 'confirmed' | 'rejected' }) => {
+      await httpClient.post('/__mock/settle-order', params, { baseURL: '/' })
+    },
+    onSuccess: (_data, variables) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.orders.list(currentUser?.id ?? '') })
+      toast.success(
+        `Evento order.updated (${variables.status}) emitido para ${variables.orderId}.`,
+      )
+    },
+  })
+
+  const handleSimulateReconnect = () => {
+    const socket = realtimeSocket.getSocket()
+    if (!socket) {
+      toast.error('Nenhuma conexão Socket.IO ativa.')
+      return
+    }
+    socket.disconnect()
+    setTimeout(() => {
+      socket.connect()
+    }, 400)
+    toast.info('Desconexão breve simulada — reconectando Socket.IO e reconciliando via REST.')
+  }
+
+  const pendingOrders = (ordersQuery.data ?? []).filter((o) => o.status === 'pending')
 
   if (isCleanMode) {
     return null
@@ -307,6 +348,74 @@ export function EvaluatorScenarioPanel() {
                 >
                   Emitir nft.updated ao vivo
                 </Button>
+              </div>
+
+              <div className="space-y-3 rounded-lg border border-border bg-secondary/70 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-accent-text uppercase">
+                    Socket.IO &amp; Liquidação de Pedidos
+                  </span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleSimulateReconnect}
+                  >
+                    <RefreshCw className="size-3.5" aria-hidden="true" />
+                    Simular Reconexão WS
+                  </Button>
+                </div>
+
+                {pendingOrders.length > 0 ? (
+                  <div className="space-y-2 border-t border-border pt-2">
+                    <p className="text-xs text-text-secondary">
+                      Pedidos pendentes encontrados ({pendingOrders.length}):
+                    </p>
+                    {pendingOrders.map((order) => (
+                      <div
+                        key={order.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded border border-border bg-card px-3 py-2 text-xs"
+                      >
+                        <span className="font-bold text-foreground">{order.id}</span>
+                        <div className="flex gap-2">
+                          <Button
+                            type="button"
+                            size="sm"
+                            disabled={settleOrderMutation.isPending}
+                            onClick={() =>
+                              settleOrderMutation.mutate({
+                                orderId: order.id,
+                                status: 'confirmed',
+                              })
+                            }
+                          >
+                            Confirmar pedido
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="destructive"
+                            disabled={settleOrderMutation.isPending}
+                            onClick={() =>
+                              settleOrderMutation.mutate({
+                                orderId: order.id,
+                                status: 'rejected',
+                              })
+                            }
+                          >
+                            Recusar pedido
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-text-muted">
+                    {currentUser
+                      ? 'Nenhum pedido pendente no momento.'
+                      : 'Entre em uma conta para liquidar pedidos pendentes manualmente.'}
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center justify-between border-t border-border pt-3">
